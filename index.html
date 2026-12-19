@@ -8,52 +8,58 @@
       name="description"
       content="Collect images and videos, find references by color and build moodboards in a local library on your Mac."
     />
-    <link rel="icon" href="/logo.svg" />
+    <link rel="icon" href="/icon.png" />
     <link rel="stylesheet" href="/style.css" />
+    <link rel="preload" as="image" href="/screens/library.webp" />
   </head>
   <body>
     <header>
-      <a class="brand" href="#home"><img src="/logo.svg" alt="" />Vangoah</a>
       <nav>
-        <a href="#home">Overview</a><a href="#features">Features</a
-        ><a href="#faq">FAQ</a>
+        <a class="brand" href="#home"><img src="/icon.png" alt="" />Vangoah</a>
+        <a href="#features" id="tour">Explore</a><a href="#faq">FAQ</a>
+        <button id="language">中文</button
+        ><a class="get" href="#release">Get Vangoah</a>
       </nav>
-      <button id="language">中文</button
-      ><a class="get" href="#release">Get Vangoah ↗</a>
     </header>
     <main id="home">
-      <section class="hero">
-        <h1>
-          Vangoah<svg viewBox="0 0 60 60" aria-hidden="true">
-            <path
-              d="M30 3L29 57M4 29L56 31M11 10L49 50M11 49L50 11"
-              fill="none"
-              stroke="#ff5725"
-              stroke-width="9"
-            />
-          </svg>
-        </h1>
-        <p id="tag"></p>
-        <div id="stage" aria-label="MacBook 3D"></div>
-        <div id="switches"></div>
-        <small id="hint"></small>
+      <section class="intro">
+        <div class="pin">
+          <div class="light"></div>
+          <div class="title">
+            <h1>Vangoah</h1>
+            <p id="tag"></p>
+          </div>
+          <div id="stage" aria-label="MacBook Pro">
+            <img src="/screens/library.webp" alt="Vangoah" />
+          </div>
+          <a class="scroll" href="#features"
+            ><span></span
+            ><svg viewBox="0 0 24 24">
+              <path
+                d="M5 9l7 7 7-7"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              /></svg
+          ></a>
+        </div>
       </section>
-      <section id="features">
-        <h2></h2>
-        <div id="cards"></div>
-      </section>
+      <div id="features"></div>
       <section id="faq">
         <h2>FAQ</h2>
         <div></div>
       </section>
       <section id="release">
-        <img src="/logo.svg" width="70" alt="" />
+        <img src="/icon.png" width="112" alt="" />
         <h2>Vangoah for Mac</h2>
         <p>macOS 13+</p>
         <a class="get"></a>
       </section>
     </main>
-    <footer>© 2026 Vangoah<a href="#home">↑</a></footer>
+    <footer>
+      © 2026 Vangoah <a href="/model-credits.txt">3D credits</a
+      ><a href="#home">↑</a>
+    </footer>
     <script type="module" src="/main.js"></script>
   </body>
 </html>

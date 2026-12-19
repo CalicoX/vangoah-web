@@ -1,48 +1,35 @@
-import { board, loaded } from "./board";
+import { illuminate } from "./light";
 const $ = (s) => document.querySelector(s);
-let zh = (localStorage.lang || navigator.language).startsWith("zh"),
-  active = 0;
+let zh = (localStorage.lang || navigator.language).startsWith("zh");
 const checkout = import.meta.env.VITE_CHECKOUT_URL;
-const paths = [
-  "M3 3h7v8H3zM14 3h7v5h-7zM3 15h7v6H3zM14 12h7v9h-7z",
-  "M12 3a9 9 0 1 0 0 18c5 0-2-7 4-7 9 0 5-11-4-11ZM7 11h1m2-4h1m4 1h1",
-  "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6",
-  "M3 7h3m5 0h10M3 17h10m5 0h3M6 5h5v4H6zM13 15h5v4h-5z",
-];
-const model = import("./mac");
-let show = () => {},
-  boards = [];
-function choose(i) {
-  active = i;
-  document
-    .querySelectorAll("#switches button")
-    .forEach((b, j) => b.setAttribute("aria-pressed", j === i));
-  show(i);
-}
+const screens = ["library", "flow", "preview", "edit"];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const chapters = screens.map((name, i) => {
+  const el = document.createElement("section");
+  el.className = "chapter " + name;
+  el.innerHTML =
+    '<div class="pin"><div class="words"><b></b><h2></h2><p></p></div><figure><img src="/screens/' +
+    name +
+    '.webp" alt=""></figure></div>';
+  $("#features").append(el);
+  return el;
+});
 function translate() {
   const t = (en, cn) => (zh ? cn : en);
   document.documentElement.lang = t("en", "zh-CN");
   $("#language").textContent = t("中文", "EN");
-  $("nav a").textContent = t("Overview", "概览");
-  $("nav a:nth-child(2)").textContent = t("Features", "功能");
-  $("nav a:last-child").textContent = t("FAQ", "常见问题");
+  $("#tour").textContent = t("Explore", "探索");
   $("#tag").textContent = t(
-    "A visual library for your Mac.",
-    "把灵感收进 Mac 上的视觉素材库。",
+    "A home for visual ideas on Mac.",
+    "在 Mac 上，收藏你的灵感。",
   );
-  $("#features h2").textContent = t(
-    "From reference to moodboard.",
-    "从一张参考图，到一整面灵感墙。",
-  );
-  $("#hint").textContent = $(".flat")
-    ? ""
-    : t("↔  Drag to rotate", "↔  拖动旋转");
-  $("header .get").textContent = t("Get Vangoah ↗", "获取 Vangoah ↗");
+  $(".scroll span").textContent = t("Scroll to explore", "向下滚动，开始探索");
+  $("header .get").textContent = t("Get Vangoah", "获取 Vangoah");
   const release = $("#release .get");
   if (checkout) {
     release.href = checkout;
     $("header .get").href = checkout;
-    release.textContent = t("Buy Vangoah ↗", "购买 Vangoah ↗");
+    release.textContent = t("Buy Vangoah", "购买 Vangoah");
   } else {
     release.href = "https://2789021072752.gumroad.com/";
     release.textContent = t(
@@ -50,65 +37,44 @@ function translate() {
       "即将发售 · 前往 Gumroad 店铺 ↗",
     );
   }
-  const names = t(
-    ["Library", "Color", "Preview", "Edit"],
-    ["素材库", "颜色", "预览", "编辑"],
+  const labels = t(
+    ["Library", "Cover Flow", "Space preview", "Image editor"],
+    ["素材库", "Cover Flow", "空格预览", "图像编辑"],
   );
   const titles = t(
     [
-      "Keep the source close",
-      "Find that shade",
-      "See the whole frame",
-      "Try another look",
+      "A wall of references.",
+      "Flip through a collection.",
+      "Give it some Space.",
+      "Find the right light.",
     ],
     [
-      "收藏时，留下出处",
-      "按记忆中的颜色找图",
-      "按下空格，看清细节",
-      "试试另一种色调",
+      "一眼看遍收藏。",
+      "像翻唱片一样翻图。",
+      "轻按空格，聚焦一张。",
+      "让光线，恰到好处。",
     ],
   );
   const copy = t(
     [
-      "Save images and videos from your browser. Keep source links, notes and tags beside each reference.",
-      "Pick a swatch or paste a HEX code. Widen the range to discover nearby colors across your library.",
-      "Press Space to bring one image forward. Pinch to zoom and drag to inspect the details.",
-      "Apply a LUT, adjust the colors and save a version. Your original stays in the library.",
+      "Save images and videos from the web. Keep the source, notes and tags together in a library on your Mac.",
+      "Browse one image at a time, with the rest of your collection still in view.",
+      "Press the space bar to bring a reference forward. Pinch to zoom and drag to inspect the details.",
+      "Adjust exposure, shadows and color. Save a new version and return to the original whenever you like.",
     ],
     [
-      "从浏览器收藏图片和视频，为每份素材保留来源链接、笔记和标签。",
-      "选择色块或输入 HEX 色值，放宽匹配范围，看看图库里还有哪些相近的颜色。",
-      "按下空格让图片浮到眼前，双指缩放，拖动查看局部。",
-      "套用 LUT，调整色彩并保存版本，随时都能回到原图。",
+      "从浏览器收藏图片和视频，把来源、笔记和标签一起保存在本地资料库。",
+      "把一张图放到眼前。左右翻动时，相邻的画面依然留在视野里。",
+      "按下空格键，让选中的图片来到眼前。双指放大，拖动查看每一处细节。",
+      "微调曝光、阴影和色温。保存新版本，也可以随时回到原图。",
     ],
   );
-  $("#switches").replaceChildren();
-  $("#cards").replaceChildren();
-  names.forEach((name, i) => {
-    const b = document.createElement("button");
-    b.innerHTML =
-      '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="' +
-      paths[i] +
-      '"/></svg>' +
-      name;
-    b.onclick = () => choose(i);
-    $("#switches").append(b);
-    const a = document.createElement("article");
-    a.innerHTML = "<button>" + titles[i] + " ↗</button><p>" + copy[i] + "</p>";
-    if (boards[i]) {
-      const img = new Image();
-      img.alt = name;
-      img.src = boards[i].toDataURL("image/webp", 0.85);
-      a.append(img);
-    }
-    a.onclick = () => {
-      choose(i);
-      $("#home").scrollIntoView();
-      b.focus({ preventScroll: true });
-    };
-    $("#cards").append(a);
+  chapters.forEach((el, i) => {
+    el.querySelector("b").textContent = labels[i];
+    el.querySelector("h2").textContent = titles[i];
+    el.querySelector("p").textContent = copy[i];
+    el.querySelector("img").alt = "Vangoah · " + labels[i];
   });
-  choose(active);
   const questions = t(
     [
       [
@@ -147,19 +113,114 @@ $("#language").onclick = () => {
   zh = !zh;
   localStorage.lang = zh ? "zh" : "en";
   translate();
+  schedule();
 };
 translate();
-loaded.then(async () => {
-  boards = [0, 1, 2, 3].map(board);
-  const stage = $("#stage");
-  try {
-    show = (await model).mount(stage, boards);
-  } catch {
-    show = (i) => {
-      boards[i].className = "flat";
-      stage.replaceChildren(boards[i]);
-    };
-    show(active);
+illuminate($(".light"));
+const stage = $("#stage"),
+  poster = stage.querySelector("img");
+let update = () => {};
+const ease = (x) => {
+  x = Math.min(1, Math.max(0, x));
+  return x * x * (3 - 2 * x);
+};
+function paint() {
+  const h = innerHeight,
+    compact = innerWidth < 760;
+  const intro = $(".intro").getBoundingClientRect();
+  const p =
+    reduce.matches || intro.height <= h
+      ? 0
+      : ease(-intro.top / (intro.height - h));
+  $(".title").style.cssText =
+    "opacity:" +
+    (1 - ease(p * 2)) +
+    ";transform:translateY(" +
+    -p * 30 +
+    "vh) scale(" +
+    (1 + p * 0.45) +
+    ")";
+  $(".scroll").style.opacity = 1 - ease(p * 4);
+  $(".light").style.opacity = (1 - p) ** 2;
+  $(".light").style.transform =
+    "scale(" + (1 + p * 0.65) + ") rotate(" + -p * 12 + "deg)";
+  stage.style.transform =
+    "translateY(" +
+    -p * 8 +
+    "svh) scale(" +
+    (1 + p * (compact ? 0.05 : 0.26)) +
+    ")";
+  stage.style.maskImage =
+    "linear-gradient(black " +
+    (100 - p * 16) +
+    "%,rgba(0,0,0," +
+    (1 - p) +
+    ") 100%)";
+  update(p);
+  chapters.forEach((el, i) => {
+    const r = el.getBoundingClientRect();
+    if (r.top > h || r.bottom < 0) return;
+    const a = reduce.matches ? 1 : ease((h - r.top) / (0.94 * h));
+    const b =
+      reduce.matches || r.height <= h ? 0 : ease(-r.top / (r.height - h));
+    const words = el.querySelector(".words"),
+      figure = el.querySelector("figure");
+    words.style.cssText =
+      "opacity:" +
+      ease(a * 1.35) +
+      ";transform:translateY(" +
+      ((1 - a) * 65 - b * 16) +
+      "px)";
+    const start = i % 2 ? -1 : 1;
+    figure.style.transform =
+      "perspective(1600px) translate3d(" +
+      start * (1 - a) * 16 +
+      "%, " +
+      (1 - a) * 14 +
+      "%,0) rotateY(" +
+      start * (1 - a) * 22 +
+      "deg) scale(" +
+      (0.79 + 0.21 * a) +
+      ")";
+    if (i === 1)
+      figure.style.transform =
+        "perspective(1500px) translateX(" +
+        (a - 1) * 24 +
+        "%) rotateY(" +
+        ((1 - a) * -35 + b * 9) +
+        "deg)";
+    if (i === 2) figure.style.transform = "scale(" + (0.58 + a * 0.42) + ")";
+    if (i === 3)
+      figure.style.transform =
+        "perspective(1400px) translateY(" +
+        (1 - a) * 25 +
+        "%) rotateX(" +
+        (1 - a) * 23 +
+        "deg)";
+    const zoom = compact ? [1.45, 1.3, 1.21, 1.45] : [1.29, 1.21, 1.22, 1.38];
+    figure.firstChild.style.transform =
+      "scale(" + (1 + b * (zoom[i] - 1)) + ")";
+  });
+}
+let pending = false;
+function schedule() {
+  if (!pending) {
+    pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      paint();
+    });
   }
-  translate();
-});
+}
+for (const event of ["scroll", "resize"])
+  addEventListener(event, schedule, { passive: true });
+reduce.addEventListener("change", schedule);
+paint();
+Promise.all([import("./mac"), poster.decode()])
+  .then(([module]) => {
+    return module.mount(stage, poster).then((fn) => {
+      update = fn;
+      paint();
+    });
+  })
+  .catch(() => stage.classList.add("static"));

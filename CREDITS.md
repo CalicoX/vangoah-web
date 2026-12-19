@@ -1,5 +1,7 @@
 # Demo photography (Unsplash)
 
+Source photo numbers correspond to filenames in the isolated capture library. See also [MacBook Pro credits](public/model-credits.txt).
+
 [Unsplash License](https://unsplash.com/license)
 
 - [0.jpg](https://images.unsplash.com/photo-1470770841072-f978cf4d019e)

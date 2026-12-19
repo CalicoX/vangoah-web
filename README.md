@@ -1,6 +1,6 @@
 # Vangoah web
 
-Independent bilingual product site. The MacBook is procedural Three.js geometry. The four illustrative screens use canvas artwork and the photos in CREDITS.md. No access to app data is required.
+Independent bilingual product site. The interactive Three.js scene uses a rigged MacBook Pro model. See [model attribution](public/model-credits.txt). The four real app windows were captured with a fresh, isolated library of the sample photos in CREDITS.md. The menu bar is drawn separately. No access to app data is required.
 
 ## Local development
 
