@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vangoah-web.vercel.app/sitemap.xml
