@@ -1,9 +1,50 @@
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { finishDevice, floorLight, lightStudio, studioHaze } from "./studio";
 
-export async function mount(stage, image) {
+const { lerp, smoothstep, clamp } = T.MathUtils;
+const pivotAngle = Math.atan(7.602 / 20.915);
+
+function fitScreen(screen, poster) {
+  const g = screen.geometry;
+  const pos = g.attributes.position;
+  const coords = [];
+  for (let i = 0; i < pos.count; i++) {
+    coords.push((pos.getX(i) + 1) / 2, (pos.getY(i) / 0.60822 + 1) / 2);
+  }
+  g.setAttribute("uv", new T.Float32BufferAttribute(coords, 2));
+  const display = document.createElement("canvas");
+  display.width = poster.naturalWidth;
+  display.height = Math.round(display.width * 0.6472);
+  const c = display.getContext("2d");
+  c.fillStyle = "#101012";
+  c.fillRect(0, 0, display.width, display.height);
+  c.drawImage(poster, 0, display.height - poster.naturalHeight);
+  const map = new T.CanvasTexture(display);
+  map.colorSpace = T.SRGBColorSpace;
+  map.anisotropy = 8;
+  screen.material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
+  const gloss = { value: 0 };
+  screen.material.onBeforeCompile = (shader) => {
+    shader.uniforms.gloss = gloss;
+    shader.fragmentShader =
+      "uniform float gloss;\n" +
+      shader.fragmentShader.replace(
+        "#include <opaque_fragment>",
+        `
+        float diagonal = vMapUv.x + .21 * (1.-vMapUv.y);
+        float strip = 1.0 - smoothstep(0.,.38,abs(diagonal - gloss));
+        float window = .3 + .7*pow(vMapUv.y,2.);
+        outgoingLight += vec3(.035,.048,.066)*strip*window;
+        #include <opaque_fragment>
+      `,
+      );
+  };
+  return gloss;
+}
+
+export async function mount(stage, poster) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const { scene: device } = await loader.loadAsync("/macbook.glb");
   const renderer = new T.WebGLRenderer({
@@ -11,127 +52,254 @@ export async function mount(stage, image) {
     antialias: true,
     powerPreference: "low-power",
   });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  const canvas = renderer.domElement;
   const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(16, 1, 0.1, 90);
+    camera = new T.PerspectiveCamera(18, 1, 0.1, 70);
+  const canvas = renderer.domElement;
   const mac = new T.Group();
   scene.add(mac);
-  mac.add(device);
-  // Convert the original enclosure size in cm to the 14-inch envelope, in 5cm units.
-  device.scale.set(6.252 / 35.485, 4.424 / 24.81, 4.424 / 24.81);
+  const floor = floorLight();
+  mac.add(device, floor);
+  device.scale.setScalar(6.252 / 35.485);
   const hinge = device.getObjectByName("LidPivot");
   const screen = device.getObjectByName("Screen");
-  // Map the window by panel position, independent of the source texture atlas.
-  const g = screen.geometry,
-    pos = g.attributes.position;
-  const coords = [];
-  for (let i = 0; i < pos.count; i++)
-    coords.push((pos.getX(i) + 1) / 2, (pos.getY(i) / 0.60822 + 1) / 2);
-  g.setAttribute("uv", new T.Float32BufferAttribute(coords, 2));
-  const display = document.createElement("canvas");
-  display.width = 2480;
-  display.height = 1611;
-  const c = display.getContext("2d");
-  c.fillStyle = "#121214";
-  c.fillRect(0, 0, 2480, 1611);
-  c.drawImage(image, 0, 61, 2480, 1550);
-  c.fillStyle = "#f4f4f6";
-  c.font = "bold 27px Helvetica";
-  c.fillText("    Vangoah", 32, 40);
-  c.font = "26px Helvetica";
-  c.fillText("File     Edit     View     Window     Help", 246, 40);
-  c.fillText("100%   ▰      9:41 AM", 2186, 40);
-  const map = new T.CanvasTexture(display);
-  map.colorSpace = T.SRGBColorSpace;
-  map.anisotropy = 8;
-  screen.material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
-  const pmrem = new T.PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  scene.environment = pmrem.fromScene(room, 0.035).texture;
-  room.dispose();
-  pmrem.dispose();
-  scene.environmentIntensity = 0.68;
-  device.traverse((node) => {
-    const m = node.material;
-    if (m?.isMeshStandardMaterial && !m.map && m.metalness > 0.9) {
-      m.roughness = 0.32;
-      m.color.setRGB(0.075, 0.081, 0.098);
-    }
-  });
-  const light = (color, intensity, x, y, z) => {
-    const l = new T.DirectionalLight(color, intensity);
-    l.position.set(x, y, z);
-    scene.add(l);
-  };
-  light(0xfafafa, 0.7, -3, 5, 3);
-  light(0x469dff, 7, -5, 1, -3);
-  light(0xff7d42, 6, 5, 2, -3);
-  let progress = 0,
-    yaw = 0,
+  const spot = lightStudio(renderer, scene);
+  const haze = studioHaze(scene, camera);
+  // Measure the true panel in its upright pose. The final camera uses
+  // these world-space dimensions to line up the native window with the film.
+  hinge.rotation.x = pivotAngle;
+  // Move the pivot onto the axle without moving the upright display.
+  // The exported pivot otherwise lets the closed lid sink into the deck.
+  const axle = new T.Vector3(0, 0.44, 0.2);
+  hinge.position.add(axle);
+  hinge
+    .getObjectByName("LidHolder")
+    .position.sub(axle.applyQuaternion(hinge.quaternion.clone().invert()));
+  device.updateMatrixWorld(true);
+  const box = new T.Box3().setFromObject(screen, true);
+  const panel = box.getCenter(new T.Vector3());
+  const panelWidth = box.max.x - box.min.x;
+  panel.y = box.min.y + panelWidth * 0.3125;
+  const gloss = fitScreen(screen, poster);
+  const lighting = finishDevice(device, screen.material.map);
+
+  // Enclose the two solids in their own coordinate systems. A single
+  // world-space box would badly overestimate the height of a tilted lid.
+  const hull = [];
+  function corners(name, parent) {
+    const bounds = new T.Box3().setFromObject(
+      device.getObjectByName(name),
+      true,
+    );
+    const { min, max } = bounds;
+    for (const x of [min.x, max.x])
+      for (const y of [min.y, max.y])
+        for (const z of [min.z, max.z]) {
+          hull.push({
+            parent,
+            local: parent.worldToLocal(new T.Vector3(x, y, z)),
+          });
+        }
+  }
+  corners("Base", mac);
+  corners("Lid", hinge);
+  const point = new T.Vector3();
+  const demo = document.querySelector(".demo");
+  const frame = demo.querySelector(".showcase");
+  const title = document.querySelector(".title");
+  const cta = document.querySelector(".hero-actions");
+  const replay = document.querySelector(".replay");
+  const nav = document.querySelector("header");
+
+  let yaw = 0,
+    pitch = 0,
     drag,
     raf;
-  const reduced = matchMedia("(prefers-reduced-motion:reduce)");
-  let start = null,
-    opening = reduced.matches ? 0 : 1;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  let opening = reduce.matches || scrollY > 2 ? 0 : 1,
+    progress = 0;
+  let lamp = 1 - opening;
+  const rest = 0.183,
+    closed = pivotAngle + Math.PI / 2;
+  let width, height, layout;
   function render() {
-    const { aspect } = camera,
-      p = progress;
-    mac.rotation.y =
-      -0.235 * (1 - p) + 0.63 * Math.sin(Math.PI * p) + yaw - 0.42 * opening;
-    hinge.rotation.x = 0.198 + 0.15 * p + 1.32 * opening;
-    screen.material.color.setScalar(1 - opening * 0.95);
-    const tilt = 0.165 * (1 - p) + 0.125 * opening;
-    const center = 1.91 + 0.18 * p - 1.12 * opening;
+    if (!width || !height) return;
+    const p = progress;
+    const enter = smoothstep(p, 0, 0.407);
+    const settle = smoothstep(p, 0.364, 0.73);
+    // One turn from the opening angle to face-on. The hinge moves independently.
+    const turn = smoothstep(p, 0, 0.715);
+    const rotation = (1 - settle) * yaw;
+    const fold = opening * (1 - smoothstep(p, 0, 0.32));
+    const wake = smoothstep(1 - fold, 0.27, 0.82);
+    const power = Math.max(lamp, smoothstep(p, 0, 0.15));
+    scene.environmentIntensity = 0.008 + 0.792 * power;
+    spot.intensity = power * (66 + 65 * fold);
+    floor.material.uniforms.power.value = power;
+    canvas.style.opacity = 0.05 + 0.95 * Math.sqrt(power);
+    mac.rotation.y = -0.54 * (1 - turn) + rotation;
+    hinge.rotation.x = lerp(lerp(rest, pivotAngle, settle), closed, fold);
+    screen.material.color.setScalar(wake);
+    gloss.value = -0.09 + turn * 1.7 + rotation * 0.74 - fold * 0.55;
+    lighting.intensity.value = wake * (1 - 0.4 * settle);
+    lighting.sweep.value = enter * 1.4 - fold * 0.5 + rotation;
+    scene.environmentRotation.y =
+      -0.16 + 0.64 * enter - 0.15 * settle + 0.55 * fold;
+    const tilt = (0.145 + pitch) * (1 - settle) + 0.2 * fold;
+    const focusZ = panel.z * settle;
+    const focusY = lerp(1.89, panel.y, settle) - 1.82 * fold;
+    const distance = lerp(18, 12, enter);
     camera.position.set(
       0,
-      center + 25 * Math.sin(tilt),
-      25 * Math.cos(tilt) - 2.2 * p,
+      focusY + distance * Math.sin(tilt),
+      focusZ + distance * Math.cos(tilt),
     );
-    camera.lookAt(0, center, -2.2 * p);
-    const height =
-      Math.max(5.5, 7.95 / aspect) * (1 - p) +
-      Math.max(4.56, 6.56 / aspect) * p;
-    camera.fov = (Math.atan(height / 50) * 360) / Math.PI;
-    camera.updateProjectionMatrix();
+    camera.lookAt(0, focusY, focusZ);
+    camera.updateMatrixWorld();
+    mac.updateMatrixWorld();
+
+    // Project the corners before choosing a lens. Divide by each corner's
+    // own depth, including the front lip nearest the viewer during a drag.
+    let left = Infinity,
+      right = -Infinity,
+      bottom = Infinity,
+      top = -Infinity;
+    for (const corner of hull) {
+      point
+        .copy(corner.local)
+        .applyMatrix4(corner.parent.matrixWorld)
+        .applyMatrix4(camera.matrixWorldInverse);
+      const scale = -distance / point.z;
+      left = Math.min(left, point.x * scale);
+      right = Math.max(right, point.x * scale);
+      top = Math.max(top, point.y * scale);
+      bottom = Math.min(bottom, point.y * scale);
+    }
+    const lift = smoothstep(p, 0, 0.24);
+    const safeTop =
+      lerp(layout.titleBottom, layout.navBottom, lift) + layout.pad;
+    const safeBottom =
+      lerp(layout.buttonTop, height, smoothstep(p, 0, 0.14)) - layout.pad;
+    const available = Math.max(1, safeBottom - safeTop);
+    const pixels = Math.min(
+      (width - 2 * layout.pad) / (right - left),
+      available / (top - bottom),
+      height / lerp(7.86, 4.65, enter),
+      width / lerp(7.5, 6.35, enter),
+    );
+    const cx = (left + right) / 2,
+      cy = (top + bottom) / 2;
+    camera.fov =
+      (2 * Math.atan(height / (2 * distance * pixels)) * 180) / Math.PI;
+    const offsetY = (height - safeTop - safeBottom) / 2 - cy * pixels;
+    camera.setViewOffset(width, height, cx * pixels, offsetY, width, height);
+    haze(spot, power * (1 - 0.78 * enter), width / height);
     renderer.render(scene, camera);
+
+    // At the head-on pose the live window and the native poster share the
+    // same rect. Dissolve the enclosure first, then enlarge only the film.
+    const expand = smoothstep(p, 0.8, 0.978);
+    const factor = lerp((panelWidth * pixels) / layout.filmWidth, 1, expand);
+    const dy = (height / 2 - offsetY - layout.filmY) * (1 - expand);
+    frame.style.transform =
+      p >= 0.978 || reduce.matches
+        ? ""
+        : `translateY(${dy}px) scale(${factor})`;
   }
-  function reveal(now) {
-    start ??= now;
-    opening = (1 - Math.min(1, (now - start) / 1700)) ** 3;
+  function resize() {
+    width = stage.clientWidth;
+    height = stage.clientHeight;
+    if (!width || !height) return;
+    layout = {
+      filmWidth: frame.offsetWidth,
+      filmY:
+        demo.querySelector(".cinema").getBoundingClientRect().top -
+        stage.getBoundingClientRect().top +
+        frame.offsetHeight / 2,
+      titleBottom: title.offsetTop + title.offsetHeight,
+      buttonTop: cta.offsetTop,
+      navBottom: nav.offsetHeight,
+      pad: clamp(Math.min(width, height) * 0.032, 10, 32),
+    };
+    renderer.setPixelRatio(
+      Math.min(
+        Math.max(1.4, devicePixelRatio),
+        2,
+        Math.sqrt(4200000 / (width * height)),
+      ),
+    );
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
     render();
-    if (opening > 0) requestAnimationFrame(reveal);
   }
-  if (opening) requestAnimationFrame(reveal);
+  resize();
   stage.replaceChildren(canvas);
-  new ResizeObserver(() => {
-    const w = stage.clientWidth,
-      h = stage.clientHeight;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    render();
-  }).observe(stage);
+  const observer = new ResizeObserver(resize);
+  for (const el of [
+    stage,
+    frame,
+    title,
+    cta,
+    nav,
+    demo.querySelector(".caption"),
+  ])
+    observer.observe(el);
+  // Start the clock only after the first closed frame has been rendered.
+  // Limit the time step so texture upload or a sleeping tab cannot skip the lift.
+  let animation;
+  function openLid(rewind = false) {
+    cancelAnimationFrame(animation);
+    replay.disabled = true;
+    // The closed silhouette sits in darkness before one soft key and
+    // its reflection fade up together. The hinge waits for the light.
+    let elapsed = rewind ? -1160 : 0,
+      then;
+    function reveal(now) {
+      elapsed += Math.min(now - (then ?? now), 92);
+      then = now;
+      const skip = reduce.matches || progress >= 0.32;
+      lamp = skip
+        ? 1
+        : elapsed < 0
+          ? 1 - smoothstep(elapsed, -610, 0)
+          : smoothstep(elapsed, 160, 1690);
+      opening = skip
+        ? 0
+        : elapsed < 0
+          ? smoothstep(elapsed, -1160, -260)
+          : 1 - smoothstep(elapsed, 1820, 3900);
+      render();
+      if (!skip && elapsed < 3900) {
+        animation = requestAnimationFrame(reveal);
+      } else {
+        replay.disabled = false;
+      }
+    }
+    animation = requestAnimationFrame(reveal);
+  }
+  replay.hidden = false;
+  replay.onclick = () => openLid(true);
+  if (opening) openLid();
   canvas.onpointerdown = (e) => {
+    if (!e.isPrimary || e.button !== 0) return;
     cancelAnimationFrame(raf);
-    drag = { x: e.clientX, yaw };
+    drag = { x: e.clientX, y: e.clientY, yaw, pitch };
     canvas.setPointerCapture(e.pointerId);
   };
   canvas.onpointermove = (e) => {
-    if (drag) {
-      yaw = T.MathUtils.clamp(
-        drag.yaw + (e.clientX - drag.x) * 0.006,
-        -1.25,
-        1.25,
-      );
+    if (drag && e.isPrimary) {
+      yaw = clamp(drag.yaw + (e.clientX - drag.x) * 0.006, -1.22, 1.55);
+      pitch = clamp(drag.pitch + (e.clientY - drag.y) * 0.003, -0.08, 0.41);
       render();
     }
   };
   canvas.onlostpointercapture = () => {
     drag = null;
     function restore() {
-      yaw *= reduced.matches ? 0 : 0.85;
+      yaw *= reduce.matches ? 0 : 0.86;
+      pitch *= reduce.matches ? 0 : 0.86;
       render();
-      if (Math.abs(yaw) > 0.0001) raf = requestAnimationFrame(restore);
+      if (Math.abs(yaw) + Math.abs(pitch) > 0.0001)
+        raf = requestAnimationFrame(restore);
     }
     restore();
   };

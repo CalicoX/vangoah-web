@@ -16,4 +16,7 @@ This project is not affiliated with or endorsed by Apple Inc. "MacBook" is a tra
 Apple Inc., depicted here nominatively to describe what the model portrays.
 
 Rigged version from https://github.com/william-laverty/rigged-macbook-3d
-Vangoah web uses that GLB as macbook.glb. The viewer scales the device to approximate the 14-inch enclosure, modifies materials, maps Vangoah screenshots and animates the hinge.
+Vangoah web uses this GLB as macbook.glb, scaled uniformly. The viewer adjusts
+the hinge position, refinishes the enclosure and keyboard, maps a native
+Vangoah capture to the display, and adds animated lighting and a reflected
+floor. The two static device renders in story/ use the same model.

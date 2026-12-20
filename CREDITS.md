@@ -24,3 +24,9 @@ Source photo numbers correspond to filenames in the isolated capture library. Se
 - [17.jpg](https://images.unsplash.com/photo-1497366754035-f200968a6e72)
 - [18.jpg](https://images.unsplash.com/photo-1500534314209-a25ddb2bd429)
 - [19.jpg](https://images.unsplash.com/photo-1533105079780-92b9be482077)
+
+## Website imagery
+
+The app captures and the browser capture sheet use the sample photos listed above. The wave backdrop and the sample BLUE HOUR typography study use photo 8. The web tour shows an isolated demo library.
+
+The editorial night portrait, color-chip still life and hand-on-trackpad scene were made with OpenAI image generation. They illustrate creative workflows. The visible app on the laptop is a separate native Vangoah recording. The hero and the device stills use the [credited 3D model](public/model-credits.txt).

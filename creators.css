@@ -1,0 +1,195 @@
+.creators {
+  background: #000;
+  isolation: isolate;
+  padding-top: clamp(86px, 13svh, 180px);
+  --reveal: 1;
+  --light: 1;
+  --drift: 0;
+  --hands: 1;
+  --keyboard: 1;
+  --muted: #a1a1a6;
+}
+.night-heading {
+  width: min(80%, 1230px);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  align-items: start;
+  gap: 7.5%;
+  position: relative;
+  z-index: 1;
+  opacity: var(--reveal);
+  transform: translateY(calc(66px * (1 - var(--reveal))));
+}
+#workflow .night-heading h2 {
+  font-size: clamp(46px, 5.9vw, 106px);
+  margin: 0;
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+}
+#workflow .night-heading h2:lang(en) {
+  font-size: clamp(37px, 4.52vw, 80px);
+  line-height: 1.01;
+}
+#workflow .night-heading h2 span {
+  display: block;
+  margin: 0;
+}
+#workflow .night-heading p {
+  padding-top: 0.5em;
+  line-height: 1.53;
+  font-weight: 500;
+  font-size: clamp(18px, 1.65vw, 27px);
+  transform: translateY(calc(33px * (1 - var(--reveal))));
+}
+.night-portrait {
+  margin: clamp(50px, 5vw, 94px) auto 0;
+  width: min(100%, 2250px);
+  aspect-ratio: 2/1;
+  position: relative;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, black 24%, black 82%, transparent);
+}
+.night-portrait img {
+  transform: scale(calc(1.055 - 0.055 * var(--drift)))
+    translateY(calc(1.4% * (1 - var(--drift))));
+  transform-origin: 60% 35%;
+  filter: brightness(calc(0.38 + var(--light) * 0.62));
+}
+.use-cases {
+  width: min(91%, 1440px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(20px, 2vw, 42px);
+  margin: clamp(58px, 10svh, 140px) auto 0;
+}
+.case {
+  --rise: var(--hands);
+  min-width: 0;
+  opacity: var(--rise);
+  transform: translateY(calc(96px * (1 - var(--rise))));
+}
+.photographer {
+  --rise: var(--keyboard);
+}
+.case-photo {
+  display: block;
+  width: 100%;
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: clamp(26px, 3vw, 54px);
+  overflow: hidden;
+}
+.case-photo > img {
+  transition: scale 0.85s cubic-bezier(0.15, 0.62, 0.18, 1);
+}
+.creative .case-photo:hover img {
+  scale: 1.04;
+}
+.case figcaption {
+  margin: clamp(20px, 2.8vw, 42px) auto 0;
+  padding: 0 3%;
+  color: #9d9da5;
+  font-size: clamp(17px, 1.5vw, 24px);
+  line-height: 1.52;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+  font-weight: 500;
+}
+.case figcaption:lang(zh) {
+  line-height: 1.68;
+}
+.case strong {
+  color: #f5f5f7;
+  font-weight: 610;
+}
+/* Only the surrounding scene is illustrative. The insert is the unmodified recording. */
+.in-display {
+  position: absolute;
+  left: 8.02%;
+  top: 5.65%;
+  width: 83.92%;
+  height: 50.35%;
+  clip-path: polygon(
+    0 0,
+    44.1% 0,
+    44.1% 2.7%,
+    55.9% 2.7%,
+    55.9% 0,
+    100% 0,
+    99.4% 100%,
+    0.73% 100%
+  );
+  border-radius: 1.5% 1.5% 1.1% 1.1%;
+  overflow: hidden;
+  background: #161617;
+  pointer-events: none;
+}
+.in-display video {
+  position: absolute;
+  top: 2.9%;
+  left: 0.55%;
+  width: 98.9%;
+  height: 97%;
+  object-fit: fill;
+}
+.in-display::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(126deg, #c2dfff17, transparent 50%, #fdcca10a);
+}
+.film-state {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: clamp(38px, 3vw, 52px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  right: 5%;
+  bottom: 5%;
+  background: #161617ca;
+  backdrop-filter: blur(10px);
+  color: #f5f5f7;
+}
+.film-state svg {
+  width: 54%;
+  fill: currentColor;
+}
+.case-film:hover .film-state {
+  background: #39393bc9;
+}
+@media (max-width: 1060px) {
+  .night-heading {
+    width: 87%;
+    gap: 5%;
+  }
+}
+@media (max-width: 760px) {
+  .night-heading {
+    display: block;
+    width: 87%;
+  }
+  #workflow .night-heading h2,
+  #workflow .night-heading h2:lang(en) {
+    font-size: clamp(35px, 8.6vw, 56px);
+  }
+  #workflow .night-heading p {
+    font-size: 17px;
+    padding-top: 18px;
+  }
+  .night-portrait {
+    margin-top: 36px;
+  }
+  .use-cases {
+    width: 88%;
+    grid-template-columns: 1fr;
+    gap: 55px;
+  }
+  .case figcaption {
+    padding: 0 1%;
+  }
+}
+#workflow .night-heading h2:lang(zh) span + span {
+  margin-left: 0;
+}

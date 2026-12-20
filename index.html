@@ -10,13 +10,19 @@
     />
     <link rel="icon" href="/icon.png" />
     <link rel="stylesheet" href="/style.css" />
-    <link rel="preload" as="image" href="/screens/library.webp" />
+    <link rel="stylesheet" href="/story.css" />
+    <link rel="stylesheet" href="/bento.css" />
+    <link rel="stylesheet" href="/creators.css" />
+    <link rel="preload" as="image" href="/screens/start.webp" />
   </head>
   <body>
     <header>
       <nav>
         <a class="brand" href="#home"><img src="/icon.png" alt="" />Vangoah</a>
-        <a href="#features" id="tour">Explore</a><a href="#faq">FAQ</a>
+        <a href="#features" id="tour">Demo</a>
+        <a href="#bento" id="workflow-link">Features</a>
+        <a href="#creators" id="people-link">Creators</a>
+        <a href="#faq" id="faq-link">FAQ</a>
         <button id="language">中文</button
         ><a class="get" href="#release">Get Vangoah</a>
       </nav>
@@ -24,41 +30,705 @@
     <main id="home">
       <section class="intro">
         <div class="pin">
-          <div class="light"></div>
           <div class="title">
-            <h1>Vangoah</h1>
+            <h1>Vangoah <span>for Mac</span></h1>
             <p id="tag"></p>
           </div>
           <div id="stage" aria-label="MacBook Pro">
-            <img src="/screens/library.webp" alt="Vangoah" />
+            <img src="/screens/start.webp" alt="Vangoah" />
           </div>
-          <a class="scroll" href="#features"
-            ><span></span
-            ><svg viewBox="0 0 24 24">
-              <path
-                d="M5 9l7 7 7-7"
+          <div class="hero-actions">
+            <a class="scroll" href="#features"
+              ><span></span
+              ><svg viewBox="0 0 24 24">
+                <path
+                  d="M5 9l7 7 7-7"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                /></svg
+            ></a>
+            <button class="replay" hidden>
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2"
-              /></svg
-          ></a>
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M9 3 5 7l4 4M5 7h8a7 7 0 1 1-6.53 9.5" />
+              </svg>
+            </button>
+          </div>
+          <section class="demo" aria-labelledby="headline">
+            <h2 id="headline"></h2>
+            <div class="cinema">
+              <div
+                class="showcase"
+                tabindex="0"
+                role="group"
+                aria-labelledby="headline"
+                aria-describedby="action"
+              >
+                <video
+                  playsinline
+                  muted
+                  preload="none"
+                  poster="/screens/start.webp"
+                  src="/vangoah.mp4"
+                ></video>
+                <div class="cursor" aria-hidden="true" hidden>
+                  <svg viewBox="0 0 24 30">
+                    <path
+                      d="M2 2v23l6-6 4 9 5-2-4-9h9Z"
+                      fill="#101010"
+                      stroke="white"
+                      stroke-width="1.8"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </div>
+              </div>
+              <div class="transport">
+                <button class="playback">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path /></svg>
+                </button>
+                <div class="modes"></div>
+                <button class="expand">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="caption">
+              <h3></h3>
+              <p id="action"></p>
+            </div>
+          </section>
         </div>
+        <div id="features" aria-hidden="true"></div>
       </section>
-      <div id="features"></div>
-      <section id="faq">
-        <h2>FAQ</h2>
-        <div></div>
+      <div id="workflow">
+        <section id="bento" class="bento" aria-labelledby="bento-heading">
+          <div class="bento-inner">
+            <h2 id="bento-heading" data-cn="功能一览。">At a glance.</h2>
+            <div class="tiles">
+              <button class="tile grid-tile still" data-src="board">
+                <span class="tile-caption"
+                  ><strong data-cn="瀑布流重排。">A fluid grid.</strong>
+                  <span data-cn="调节列数，横图竖图都保留原比例。"
+                    >Change the column count and keep each photo’s
+                    proportions.</span
+                  ></span
+                >
+                <img
+                  class="tiny-mac"
+                  src="/story/front.webp"
+                  loading="lazy"
+                  alt=""
+                />
+              </button>
+              <button class="tile type-tile still" data-src="type">
+                <svg viewBox="0 0 80 80" aria-hidden="true">
+                  <path
+                    d="M9 26v-9a8 8 0 0 1 8-8h9m28 0h9a8 8 0 0 1 8 8v9m0 28v9a8 8 0 0 1-8 8h-9m-28 0h-9a8 8 0 0 1-8-8v-9M24 27h32M24 40h32M24 53h20"
+                  />
+                </svg>
+                <span class="tile-caption"
+                  ><strong data-cn="识别图中文字。">Text recognition.</strong>
+                  <span data-cn="海报上的标题，直接复制出来。"
+                    >Copy a headline straight from a poster.</span
+                  ></span
+                >
+              </button>
+              <button class="tile similar-tile still" data-src="similar">
+                <span class="tile-caption"
+                  ><strong data-cn="以图找图。">Find similar.</strong>
+                  <span data-cn="从一张照片，找出相似的光影和构图。"
+                    >Start with a photo and find related compositions.</span
+                  ></span
+                >
+                <span class="fan" aria-hidden="true">
+                  <img loading="lazy" src="/story/lake-0.webp" alt="" />
+                  <img loading="lazy" src="/story/lake-1.webp" alt="" />
+                  <img loading="lazy" src="/story/lake-2.webp" alt="" />
+                </span>
+              </button>
+              <button class="tile smart-tile still" data-src="smart">
+                <svg viewBox="0 0 86 76" aria-hidden="true">
+                  <path
+                    d="M6 25V16q0-6 6-6h20l9 9h32q7 0 7 7v33q0 7-7 7H13q-7 0-7-7V25Zm0 4h74"
+                  />
+                  <path
+                    d="M43 36q1 10 11 11-10 1-11 11-1-10-11-11 10-1 11-11Z"
+                    fill="currentColor"
+                    stroke-width="2.8"
+                  />
+                </svg>
+                <span class="tile-caption"
+                  ><strong data-cn="智能文件夹。">Smart Folders.</strong>
+                  <span data-cn="存下筛选条件，新素材自动归类。"
+                    >Save your filters. New matches appear automatically.</span
+                  ></span
+                >
+              </button>
+              <button class="tile shuffle-tile still" data-src="random">
+                <span class="tile-caption"
+                  ><strong data-cn="随机翻一翻。"
+                    >Shuffle the collection.</strong
+                  >
+                  <span data-cn="换一组参考，换一个思路。"
+                    >Rediscover an idea you saved months ago.</span
+                  ></span
+                >
+                <span class="deck" aria-hidden="true"
+                  ><img loading="lazy" src="/story/print-4.webp" alt="" /><img
+                    loading="lazy"
+                    src="/story/print-3.webp"
+                    alt="" /><img
+                    loading="lazy"
+                    src="/story/print-1.webp"
+                    alt=""
+                /></span>
+              </button>
+              <button class="tile rating-tile still" data-src="stars">
+                <span class="tile-caption" data-cn="按星级筛选"
+                  >Filter by rating</span
+                >
+                <span class="big-rating"
+                  ><span>5</span><span data-cn=" 星"> stars</span></span
+                >
+                <span class="rating-stars" aria-hidden="true">★★★★★</span>
+                <span class="tile-caption" data-cn="只看最喜欢的那几张。"
+                  >Just the best of the shoot.</span
+                >
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section id="collect" class="save-story" aria-labelledby="save-heading">
+          <div class="scene">
+            <div class="save-background" aria-hidden="true"></div>
+            <div class="composition">
+              <div class="words">
+                <div class="story-copy">
+                  <div class="save-copy">
+                    <p class="eyebrow" data-cn="浏览器捕获插件">
+                      Browser capture extension
+                    </p>
+                    <h2 id="save-heading">
+                      <span data-cn="这一片海，">Keep the wave.</span>
+                      <span data-cn="随手收下。">And the link.</span>
+                    </h2>
+                    <p
+                      data-cn="直接从 X 和 Instagram（IG）捕获图片和视频，连同来源链接一起存进文件夹。还可以截取选区、当前视窗或完整网页。"
+                    >
+                      Capture images and videos directly from X and Instagram.
+                      Save them with the source link, or take a screenshot of a
+                      selection, the visible area or the entire page.
+                    </p>
+                  </div>
+                  <div class="info-copy">
+                    <p class="eyebrow" data-cn="素材信息">Inspector</p>
+                    <h2 id="info-heading">
+                      <span data-cn="当时为什么">Remember</span>
+                      <span data-cn="喜欢它？">the details.</span>
+                    </h2>
+                    <p
+                      data-cn="是清晨的蓝，还是浪尖的光？在照片旁写下笔记，标上星级和标签。下次打开，沿着来源链接就能回到当时的网页。"
+                    >
+                      Was it the morning light or the texture of the water? Add
+                      a note, rating and tags alongside the photo. Follow the
+                      source link back to the page you found it on.
+                    </p>
+                  </div>
+                </div>
+                <div class="save-tabs">
+                  <button data-cn="网页收藏">Save</button>
+                  <button data-cn="素材信息">Inspect</button>
+                </div>
+              </div>
+              <div class="save-visual">
+                <button class="save-sheet">
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    src="/story/save.webp"
+                    width="760"
+                    height="1178"
+                    alt="Save to Vangoah"
+                  />
+                </button>
+                <button class="inspector still" data-src="inspector">
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    src="/story/inspector.webp"
+                    width="2480"
+                    height="1550"
+                    alt="Pacific.jpg · Vangoah"
+                  />
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section
+          class="palette chapter"
+          id="colors"
+          aria-labelledby="color-heading"
+        >
+          <div class="composition">
+            <div class="words">
+              <p class="eyebrow" data-cn="颜色筛选">Color search</p>
+              <h2 id="color-heading">
+                <span data-cn="只记得颜色，">Forgot the name?</span>
+                <span data-cn="也能找回。">Try a color.</span>
+              </h2>
+              <p
+                data-cn="点选预设色，或自己调出记忆里的色调。放宽匹配范围，看看还有哪些素材和它配得上。"
+              >
+                Pick a swatch or dial in the shade you remember. Widen the match
+                to discover other images that share its palette.
+              </p>
+              <div
+                class="swatches"
+                role="group"
+                aria-labelledby="color-heading"
+              ></div>
+              <div class="hits" aria-live="polite"></div>
+              <button class="smart link">
+                <span data-cn="查看智能文件夹">See the smart folder</span
+                ><span aria-hidden="true"> ↗</span>
+              </button>
+            </div>
+            <button class="color-window still" data-src="blue">
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/story/blue.webp"
+                width="2480"
+                height="1550"
+                alt=""
+              />
+            </button>
+          </div>
+        </section>
+
+        <section class="browse" id="browse" aria-labelledby="cover-heading">
+          <div class="scene">
+            <div class="browse-heading">
+              <p class="eyebrow">Cover Flow</p>
+              <h2 id="cover-heading" data-cn="一路翻到，心动那张。">
+                Flip through your favorites.
+              </h2>
+              <p data-cn="滚动或左右拖动翻图，按空格键展开预览。">
+                Scroll or drag to browse. Press Space for a closer look.
+              </p>
+            </div>
+            <div class="roll">
+              <video
+                class="reel"
+                muted
+                playsinline
+                preload="none"
+                poster="/story/browse.webp"
+                src="/story/browse.mp4"
+                aria-labelledby="cover-heading"
+              ></video>
+              <input
+                class="shuttle"
+                type="range"
+                min="0"
+                max="1000"
+                step="1"
+                value="0"
+                aria-labelledby="cover-heading"
+              />
+            </div>
+            <div class="reel-controls">
+              <button class="prev-cover circle">
+                <svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg>
+              </button>
+              <button class="space">
+                <kbd>Space</kbd><span data-cn="预览">Preview</span>
+              </button>
+              <button class="next-cover circle">
+                <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="grade chapter"
+          id="editing"
+          aria-labelledby="edit-heading"
+        >
+          <div class="edit-heading">
+            <p class="eyebrow" data-cn="图像编辑">Image editing</p>
+            <h2 id="edit-heading">
+              <span data-cn="放手去调。">Try a new look.</span>
+              <span data-cn="原图还在。">Keep the original.</span>
+            </h2>
+            <p
+              data-cn="微调曝光、高光和阴影，或导入自己的 LUT。每次保存都会留下一个版本，随时可以在历史记录里切回原图。"
+            >
+              Fine-tune exposure, highlights and shadows, or import a custom
+              LUT. Each save adds a version to History, so you can return to the
+              original at any time.
+            </p>
+          </div>
+          <div class="compare">
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/story/mono.webp"
+              width="2480"
+              height="1550"
+              alt="Vangoah · Monochrome"
+            />
+            <img
+              loading="lazy"
+              decoding="async"
+              class="original"
+              src="/story/editor-empty.webp"
+              width="2480"
+              height="1550"
+              alt=""
+            />
+            <div class="comparison-zone">
+              <div class="handle">
+                <svg viewBox="0 0 30 30">
+                  <path d="m11 10-5 5 5 5m8-10 5 5-5 5" />
+                </svg>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+                aria-labelledby="edit-heading"
+              />
+            </div>
+          </div>
+          <div class="edit-footer">
+            <p data-cn="拖动分隔线，对比原图和黑白版本。">
+              Drag to compare the original and the monochrome edit.
+            </p>
+            <button class="link still" data-src="history">
+              <span data-cn="查看版本历史">View version history</span>
+              <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </section>
+
+        <section
+          class="creators"
+          id="creators"
+          aria-labelledby="creators-heading"
+        >
+          <div class="night-heading">
+            <h2 id="creators-heading">
+              <span data-cn="今晚选片，">Tonight’s selects.</span>
+              <span data-cn="明早开拍。">Tomorrow’s shoot.</span>
+            </h2>
+            <p
+              data-cn="回程的列车上，给今天拍的照片标上星，记下窗边的冷光和玻璃里的倒影。明天到了片场，按星级找回这组参考，和摄影师聊聊第一镜怎么拍。"
+            >
+              On the train home, rate the day’s shots. Make a note of the cool
+              light on a cheek, the reflection in the window. On set in the
+              morning, filter by rating to show your photographer the look you
+              have in mind.
+            </p>
+          </div>
+          <div class="night-portrait">
+            <img
+              decoding="async"
+              loading="lazy"
+              width="1774"
+              height="887"
+              src="/story/night.webp"
+              alt="A creative director reviewing shots by the light of a laptop on a night train."
+            />
+          </div>
+          <div class="use-cases">
+            <figure class="case creative">
+              <a class="case-photo" href="#colors">
+                <img
+                  decoding="async"
+                  loading="lazy"
+                  width="1254"
+                  height="1254"
+                  src="/story/chips.webp"
+                  alt="Comparing blue color samples with a print of a wave."
+                />
+              </a>
+              <figcaption>
+                <strong data-cn="设计师，从一抹蓝开始。"
+                  >For designers, a palette from a single wave.</strong
+                >
+                <span
+                  data-cn="和客户敲定海报的主色后，输入色值试试。收紧匹配范围，挑出接近色卡的照片。再把条件存成智能文件夹，下一次做同系列的封面，就从这里开始。"
+                  >Once the client picks a color, enter its hex value and narrow
+                  the match to find photos close to the swatch. Save the search
+                  as a Smart Folder, ready for the next cover in the
+                  series.</span
+                >
+              </figcaption>
+            </figure>
+            <figure class="case photographer">
+              <button class="case-photo case-film" aria-pressed="false">
+                <img
+                  decoding="async"
+                  loading="lazy"
+                  width="1254"
+                  height="1254"
+                  src="/story/trackpad.webp"
+                  alt=""
+                />
+                <span class="in-display">
+                  <video
+                    muted
+                    playsinline
+                    preload="none"
+                    poster="/story/browse.webp"
+                    src="/story/browse.mp4"
+                  ></video>
+                </span>
+                <span class="film-state" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M6 4v16l13-8z" /></svg>
+                </span>
+              </button>
+              <figcaption>
+                <strong data-cn="摄影师，先看节奏，再看细节。"
+                  >For photographers, rhythm first, detail second.</strong
+                >
+                <span
+                  data-cn="用 Cover Flow 逐张翻过一组连拍，相邻的构图始终在两侧。遇到喜欢的画面，按空格展开，放大检查焦点，再用方向键比较前后两张。"
+                  >Flip through a sequence in Cover Flow with the neighboring
+                  frames in view. Press Space to preview a favorite, zoom in to
+                  check focus, then use the arrow keys to compare the next
+                  shot.</span
+                >
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section
+          class="library chapter"
+          id="library"
+          aria-labelledby="library-heading"
+        >
+          <div class="files" aria-hidden="true">
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/story/print-1.webp"
+              alt=""
+            />
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/story/print-2.webp"
+              alt=""
+            />
+            <img loading="lazy" decoding="async" src="/icon.png" alt="" />
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/story/print-3.webp"
+              alt=""
+            />
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/story/print-4.webp"
+              alt=""
+            />
+          </div>
+          <p class="eyebrow" data-cn="本地资料库">Local libraries</p>
+          <h2 id="library-heading">
+            <span data-cn="整个收藏，">Your whole collection.</span>
+            <span data-cn="一个文件。">One file.</span>
+          </h2>
+          <p
+            data-cn="选好位置，创建一个 .vangoah 资料库。导入的素材会复制到库内，和文件夹、标签、笔记一起保存。要备份或换一台 Mac，关闭资料库后复制整个文件包就好。"
+          >
+            Choose where to create your .vangoah library. It holds copies of
+            imported files along with folders, tags and notes. To back it up or
+            move to a new Mac, close the library and copy the whole package.
+          </p>
+        </section>
+      </div>
+      <dialog class="detail" aria-labelledby="detail-title">
+        <div class="detail-head">
+          <h2 id="detail-title"></h2>
+          <button class="circle close-detail">
+            <svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></svg>
+          </button>
+        </div>
+        <p></p>
+        <div class="detail-image">
+          <button><img width="2480" height="1550" alt="" /></button>
+        </div>
+      </dialog>
+      <section id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title" data-cn="常见问题">Frequently asked questions</h2>
+        <details name="vangoah-faq">
+          <summary data-cn="Vangoah 支持哪些 Mac？">
+            Which Macs can run Vangoah?
+          </summary>
+          <p
+            data-cn="目前仅支持搭载 Apple 芯片（Apple silicon）的 Mac，需运行 macOS 13 Ventura 或更高版本。打开苹果菜单里的「关于本机」，就能查看芯片和系统版本。"
+          >
+            Vangoah currently requires a Mac with Apple silicon running macOS 13
+            Ventura or later. Choose About This Mac from the Apple menu to check
+            your chip and macOS version.
+          </p>
+        </details>
+        <details name="vangoah-faq">
+          <summary data-cn="怎么把本地素材导入资料库？">
+            How do I import files from my Mac?
+          </summary>
+          <p
+            data-cn="打开或新建一个资料库，按 ⌘I 选择要导入的文件。如果已经把图片复制到了剪贴板，回到素材库按 ⌘V 就能粘贴。"
+          >
+            Open or create a library, then press ⌘I to select files. If you
+            already have an image on the clipboard, press ⌘V to paste it into
+            your library.
+          </p>
+        </details>
+        <details name="vangoah-faq">
+          <summary data-cn="可以直接从 X 和 Instagram 收藏视频吗？">
+            Can I capture videos from X and Instagram?
+          </summary>
+          <p
+            data-cn="可以。在 Chrome、Edge 或 Arc 安装浏览器捕获插件，在 Mac 上打开 Vangoah 和目标资料库。进入 X 或 Instagram（IG）帖子，用插件点选图片或视频，再选择保存的文件夹。视频暂时选不到时，先播放几秒再试。"
+          >
+            Yes. Install the capture extension in Chrome, Edge or Arc and open
+            your destination library in Vangoah. On an X or Instagram post, use
+            Pick from page to select an image or video, then choose a folder. If
+            a video is hard to select, start playing it first.
+          </p>
+        </details>
+        <details name="vangoah-faq">
+          <summary data-cn="可以把整个网页截下来吗？">
+            Can I save an entire webpage as an image?
+          </summary>
+          <p
+            data-cn="可以。想保留整篇长网页的排版，选择整页截图。只要其中一部分，可以截取当前视窗，也可以拖动鼠标框选一个区域。"
+          >
+            Choose full-page capture in the extension to keep the whole layout.
+            You can also capture just the visible area or drag to select a
+            region.
+          </p>
+        </details>
+        <details name="vangoah-faq">
+          <summary data-cn="忘了文件名，还能怎么找图？">
+            How can I find a photo without its filename?
+          </summary>
+          <p
+            data-cn="还记得颜色的话，选一个预设色，或输入 HEX 色值，再调节匹配范围。手边有构图相近的图片，也可以选中它，在信息面板点「查找相似」。"
+          >
+            If you remember a color, pick a swatch or enter a hex value and
+            adjust the match range. If you have a similar image, select it and
+            choose Find Similar in the Inspector.
+          </p>
+        </details>
+        <details name="vangoah-faq">
+          <summary data-cn="智能文件夹会再复制一份素材吗？">
+            Do Smart Folders duplicate my files?
+          </summary>
+          <p
+            data-cn="不会。智能文件夹保存的是筛选条件。比如把蓝色和五星组合成一条规则，之后导入的素材只要满足这两个条件，就会自动出现在里面。"
+          >
+            No. A Smart Folder stores the rules you set. Combine a blue color
+            filter with a five-star rating, for example, and new imports that
+            meet both conditions will appear automatically.
+          </p>
+        </details>
+        <details name="vangoah-faq">
+          <summary data-cn="怎么快速预览和比较照片？">
+            How do I preview and compare photos?
+          </summary>
+          <p
+            data-cn="选中素材后按空格打开预览，用左右方向键查看相邻照片。按 ⌘+ 或 ⌘− 缩放，按 ⌘0 回到 100%，按 Esc 退出预览。"
+          >
+            Select an item and press Space to preview it. Use the left and right
+            arrow keys to compare adjacent shots, ⌘+ or ⌘− to zoom, ⌘0 to return
+            to 100%, and Esc to close.
+          </p>
+        </details>
+        <details name="vangoah-faq">
+          <summary data-cn="可以复制图片里的文字吗？">
+            Can I copy text from an image?
+          </summary>
+          <p
+            data-cn="可以。打开已导入图片的信息面板，在「图片文字」里检查识别结果，点「复制文字」即可。用在正式文稿前，建议核对专有名词和数字。"
+          >
+            Yes. Open the Inspector for an imported image. Review the recognized
+            words under Image Text and choose Copy Text. Check names and numbers
+            before using the text in a document.
+          </p>
+        </details>
+        <details name="vangoah-faq">
+          <summary data-cn="调色之后能恢复原图吗？">
+            Can I return to the original after editing?
+          </summary>
+          <p
+            data-cn="可以。每次点「保存版本」，都会保留一份新的编辑记录。打开编辑器的「历史记录」，选择原图或之前保存的版本，就能切换回来。"
+          >
+            Yes. Each time you choose Save Version, Vangoah keeps a new
+            snapshot. Open History in the editor to switch back to the original
+            or another saved version.
+          </p>
+        </details>
+        <details name="vangoah-faq">
+          <summary data-cn="文件存在哪里？移除素材会影响原文件吗？">
+            Where are my files stored? What happens if I remove one?
+          </summary>
+          <p
+            data-cn="创建资料库时，保存位置由你选择。从本地导入的文件会复制进 .vangoah 文件包。移除库内副本，原来文件夹里的文件仍会保留。"
+          >
+            You choose where to save your .vangoah library. Local imports are
+            copied into that package. Removing the library copy leaves the file
+            in its original folder untouched.
+          </p>
+        </details>
+        <details name="vangoah-faq">
+          <summary data-cn="怎么备份资料库或迁移到另一台 Mac？">
+            How do I back up my library or move to another Mac?
+          </summary>
+          <p
+            data-cn="等导入和保存完成后，关闭资料库。在访达中复制整个 .vangoah 文件包到备份位置或另一台 Mac，再从 Vangoah 打开副本。文件夹、标签、笔记和导入的素材会一起保留。"
+          >
+            Let imports and saves finish, then close the library. Copy the whole
+            .vangoah package in Finder to your backup location or another Mac.
+            Open the copy from Vangoah to access the imported media, folders,
+            tags and notes together.
+          </p>
+        </details>
       </section>
       <section id="release">
         <img src="/icon.png" width="112" alt="" />
         <h2>Vangoah for Mac</h2>
-        <p>macOS 13+</p>
+        <p data-cn="适用于搭载 Apple 芯片的 Mac · macOS 13 或更高版本">
+          Mac with Apple silicon · macOS 13 or later
+        </p>
         <a class="get"></a>
       </section>
     </main>
     <footer>
-      © 2026 Vangoah <a href="/model-credits.txt">3D credits</a
-      ><a href="#home">↑</a>
+      <a href="/model-credits.txt" rel="license" class="copyright"
+        >© 2026 Vangoah</a
+      >
+      <a class="back-to-top" href="#home">↑</a>
     </footer>
     <script type="module" src="/main.js"></script>
   </body>
