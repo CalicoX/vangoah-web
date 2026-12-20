@@ -1,7 +1,13 @@
 import { setupStories } from "./stories";
 import { setupDemo } from "./demo";
+import { setupAnalytics } from "./analytics";
 const $ = (s) => document.querySelector(s);
-let zh = (localStorage.lang || navigator.language).startsWith("zh");
+let zh = navigator.language.startsWith("zh");
+try {
+  if (localStorage.lang) zh = localStorage.lang.startsWith("zh");
+} catch {
+  // Use the browser language when local storage is blocked.
+}
 const checkout = import.meta.env.VITE_CHECKOUT_URL;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const demo = setupDemo(reduce);
@@ -51,11 +57,16 @@ for (const answer of answers) {
 }
 $("#language").onclick = () => {
   zh = !zh;
-  localStorage.lang = zh ? "zh" : "en";
+  try {
+    localStorage.lang = zh ? "zh" : "en";
+  } catch {
+    // Switching language still works for this visit.
+  }
   translate();
   schedule();
 };
 translate();
+setupAnalytics();
 
 const stage = $("#stage"),
   poster = stage.querySelector("img");

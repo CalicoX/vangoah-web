@@ -28,6 +28,7 @@ const points = [
   [36.57, 965, 33],
 ];
 const chapters = [0, 4.08, 9.18, 16.54, 28.1];
+const chapterNames = ["layout", "shuffle", "preview", "edit", "cover_flow"];
 const stills = ["start", "library", "preview", "edit", "flow"];
 function positionCursor(cursor, time) {
   const i = points.findLastIndex(([at]) => at <= time);
@@ -97,6 +98,7 @@ export function setupDemo(reduce) {
     failed = false;
   const buttons = chapters.map((at, i) => {
     const button = document.createElement("button");
+    button.dataset.chapter = chapterNames[i];
     button.onclick = () => {
       if (failed) {
         select(i);

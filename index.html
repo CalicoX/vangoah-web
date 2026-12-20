@@ -733,8 +733,36 @@
       <a href="/model-credits.txt" rel="license" class="copyright"
         >© 2026 Vangoah</a
       >
+      <button
+        id="cookie-settings"
+        aria-controls="cookies"
+        data-cn="Cookie 设置"
+        hidden
+      >
+        Cookie settings
+      </button>
       <a class="back-to-top" href="#home">↑</a>
     </footer>
+    <aside id="cookies" aria-labelledby="cookie-question" hidden>
+      <p id="cookie-question">
+        <span
+          data-cn="允许 Google Analytics 使用 Cookie 统计本站的访问和点击吗？"
+          >Allow Google Analytics cookies to measure visits and clicks on this
+          site?</span
+        >
+        <a
+          href="https://policies.google.com/technologies/partner-sites"
+          rel="noopener noreferrer"
+          target="_blank"
+          data-cn="了解详情"
+          >Learn more</a
+        >
+      </p>
+      <div>
+        <button id="decline" data-cn="拒绝">Decline</button>
+        <button id="allow" data-cn="允许">Allow</button>
+      </div>
+    </aside>
     <script type="module" src="/main.js"></script>
   </body>
 </html>

@@ -17,3 +17,20 @@ Use Node 22.12+ and run `npm ci`, then `npm run dev`. Run `npm run build` and `n
 ## Vercel
 
 Import the repository root, select Vite, build with `npm run build` and publish `dist`. No variables are required for the prelaunch page. Set `VITE_CHECKOUT_URL` to the public HTTPS product page and redeploy when sales start.
+
+## Website measurement
+
+The [production site](https://vangoah-web.vercel.app/) uses the Vangoah GA4 property (`571121200`) and Vangoah Web stream (`G-E0BQ0YN4BT`). Local and preview hosts skip the tag. The footer lets visitors change their choice. The tag loads only after opt-in, respects Global Privacy Control and Do Not Track, and disables advertising features.
+
+The web stream counts a page load once. History changes, automatic outbound clicks, site search and form tracking are off. The page sends the following custom events with `interaction_target` and `site_language` parameters.
+
+| Event | Meaning |
+| --- | --- |
+| `demo_open` | Jump to the demo from the header or hero |
+| `demo_chapter` | Choose layout, shuffle, preview, edit or Cover Flow |
+| `feature_open` | Open a feature screenshot or detail view |
+| `language_change` | Switch the site language |
+| `release_click` | Jump to the release section before launch |
+| `store_click` | Follow an external shop link. Revenue and completed purchases are measured separately by the store. |
+
+Keep the Search Console verification meta tag in the static homepage. If the production hostname changes, update the analytics origin check, canonical URL, `public/robots.txt`, `public/sitemap.xml` and the Google properties together. For a smoke test, accept cookies on the live site and check Realtime for one page view. Check that declining prevents the Google tag from loading on the next visit.

@@ -456,6 +456,72 @@ footer {
   justify-content: space-between;
   color: #999;
   border-top: 1px solid #333;
+  gap: 12px;
+}
+#cookies {
+  position: fixed;
+  left: max(20px, env(safe-area-inset-left));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 11;
+  width: 328px;
+  padding: 16px;
+  border-radius: 20px;
+  border: 1px solid #ffffff20;
+  background: #1c1c1eeb;
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 8px 32px #0004;
+  color: #e3e3e8;
+  font-size: 14px;
+}
+#cookies a {
+  color: #81beff;
+  white-space: nowrap;
+}
+#cookies div {
+  display: flex;
+  gap: 8px;
+  margin-top: 13px;
+}
+#cookies button {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 24px;
+  color: white;
+  background: #ffffff16;
+  font-weight: 550;
+}
+#cookies button:hover,
+#cookies button[aria-pressed="true"] {
+  background: #0068d5;
+}
+@media (max-width: 1023px) {
+  #cookies:not([hidden]) {
+    display: flex;
+    align-items: center;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: min(540px, 96%);
+    gap: 10px;
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  #cookies div {
+    margin-top: 0;
+    gap: 6px;
+  }
+  #cookies button {
+    padding: 12px 10px;
+    white-space: nowrap;
+  }
+  body:has(#cookies:not([hidden])) .hero-actions {
+    bottom: max(10svh, calc(91px + env(safe-area-inset-bottom)));
+  }
+  body:has(#cookies:not([hidden])) footer {
+    margin-bottom: calc(106px + env(safe-area-inset-bottom));
+  }
 }
 @media (max-width: 759px) {
   nav {
